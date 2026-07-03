@@ -1,41 +1,71 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+export const C = {
+  bg: {
+    primary: '#F8FAFC',
+    card: '#FFFFFF',
+  },
+  primary: { main: '#3B82F6', light: '#60A5FA', glow: 'rgba(59,130,246,0.15)' },
+  secondary: { main: '#6366F1', light: '#818CF8', glow: 'rgba(99,102,241,0.15)' },
+  accent: {
+    green: '#22C55E',
+    yellow: '#F59E0B',
+    red: '#EF4444',
+    purple: '#8B5CF6',
+  },
+  text: { primary: '#0F172A', secondary: '#64748B', tertiary: '#94A3B8', muted: '#CBD5E1' },
+  border: { light: '#E2E8F0', glow: 'rgba(226,232,240,0.6)' },
+  glass: { bg: 'rgba(255,255,255,0.8)', border: 'rgba(226,232,240,0.6)' },
+  chart: {
+    series1: '#3B82F6',
+    series2: '#EC4899',
+    series3: '#14B8A6',
+    series4: '#8B5CF6',
+    series5: '#F97316',
+  },
+};
+
+export const Sp = {
+  xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48,
+  cardPad: 20, screenPad: 16,
+  r: { sm: 4, md: 8, lg: 12, xl: 16, full: 9999 },
+  f: { xs: 10, sm: 12, md: 14, base: 16, lg: 18, xl: 20, xxl: 24, xxxl: 32, hero: 36 },
+  w: { reg: '400' as const, med: '500' as const, semi: '600' as const, bold: '700' as const },
+};
+
+const tintColorLight = '#3B82F6';
+const tintColorDark = '#3B82F6';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
+    text: '#0F172A',
+    background: '#F8FAFC',
     tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
+    icon: '#64748B',
+    tabIconDefault: '#64748B',
     tabIconSelected: tintColorLight,
+    card: '#FFFFFF',
+    border: '#E2E8F0',
+    textSecondary: '#64748B',
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#0F172A',
+    background: '#F8FAFC',
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: '#64748B',
+    tabIconDefault: '#64748B',
     tabIconSelected: tintColorDark,
+    card: '#FFFFFF',
+    border: '#E2E8F0',
+    textSecondary: '#64748B',
   },
 };
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {

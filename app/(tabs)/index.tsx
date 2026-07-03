@@ -1,98 +1,122 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { View, Text, ScrollView, StyleSheet, Animated, Dimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { C, Sp } from '@/constants/theme';
+import { GlassCard } from '@/components/GlassCard';
+import { Btn } from '@/components/Btn';
+import { PressableScale } from '@/components/PressableScale';
+import { AnimatedEntrance } from '@/components/AnimatedEntrance';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const fade = useRef(new Animated.Value(0)).current;
+  const slide = useRef(new Animated.Value(30)).current;
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 800, useNativeDriver: true }),
+      Animated.timing(slide, { toValue: 0, duration: 800, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  const features = [
+    { icon: 'analytics-outline', title: 'Auto-Visualizations', desc: 'AI generates charts instantly', color: C.primary.main, route: '/(tabs)/dashboard' as const },
+    { icon: 'bulb-outline', title: 'AI Insights', desc: 'Diagnose and fix data issues', color: C.accent.green, route: '/(tabs)/insights' as const },
+    { icon: 'trending-up', title: 'Predictive Analytics', desc: 'ML models with 10-fold CV', color: C.accent.purple, route: '/(tabs)/prediction' as const },
+  ];
+
+  return (
+    <View style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <Animated.View style={[styles.content, { opacity: fade, transform: [{ translateY: slide }] }]}>
+          <Text style={styles.heroTitle}>
+            Turn Data into{'\n'}<Text style={{ color: C.primary.light }}>Decisions.</Text>
+          </Text>
+          <Text style={styles.heroDesc}>Deep neural networks synthesize your datasets into actionable visual insights in real-time.</Text>
+
+          <View style={styles.ctaRow}>
+            <Btn title="Get Started" onPress={() => router.push('/(tabs)/upload')} size="lg" icon={<Ionicons name="rocket" size={20} color="#fff" />} />
+            <PressableScale onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}>
+              <View style={styles.demoBtn}>
+                <Ionicons name="play-circle" size={22} color={C.primary.light} />
+                <Text style={styles.demoText}>Watch Demo</Text>
+              </View>
+            </PressableScale>
+          </View>
+
+          <GlassCard style={styles.previewCard}>
+            <View style={styles.chartBars}>
+              {[0.4, 0.7, 0.5, 0.9, 0.6, 0.8, 0.3].map((h, i) => (
+                <PressableScale key={i} scale={0.9} onPress={() => Haptics.selectionAsync()}>
+                  <View style={[styles.bar, { height: h * 120, backgroundColor: i === 3 ? C.secondary.main : C.primary.main, opacity: 0.6 + h * 0.4, width: (width - 100) / 7 }]} />
+                </PressableScale>
+              ))}
+            </View>
+            <View style={styles.anomalyBadge}>
+              <Ionicons name="warning" size={14} color={C.accent.yellow} />
+              <Text style={styles.anomalyText}>Anomaly Detected — 12% deviation in Q4</Text>
+            </View>
+          </GlassCard>
+
+          <Text style={styles.sectionTitle}>Intelligent Features</Text>
+
+          {features.map((f, i) => (
+            <AnimatedEntrance key={i} delay={i * 100}>
+              <PressableScale onPress={() => router.push(f.route)}>
+                <GlassCard style={styles.featureCard}>
+                  <View style={[styles.featureIcon, { backgroundColor: f.color + '20' }]}>
+                    <Ionicons name={f.icon as any} size={24} color={f.color} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.featureTitle}>{f.title}</Text>
+                    <Text style={styles.featureDesc}>{f.desc}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color={C.text.tertiary} />
+                </GlassCard>
+              </PressableScale>
+            </AnimatedEntrance>
+          ))}
+
+          <GlassCard style={{ marginTop: Sp.md }}>
+            <Text style={styles.sectionTitle}>Visualize Complexity in Seconds</Text>
+            {['SQL/NoSQL/API connectors', 'Python/R integration', 'SOC2 Type II compliance'].map((item, i) => (
+              <AnimatedEntrance key={i} delay={200 + i * 80}>
+                <View style={styles.checkItem}>
+                  <Ionicons name="checkmark-circle" size={18} color={C.accent.green} />
+                  <Text style={styles.checkText}>{item}</Text>
+                </View>
+              </AnimatedEntrance>
+            ))}
+          </GlassCard>
+        </Animated.View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  container: { flex: 1, backgroundColor: C.bg.primary },
+  scroll: { paddingBottom: Sp.xl },
+  content: { padding: Sp.screenPad },
+  heroTitle: { fontSize: Sp.f.hero, fontWeight: Sp.w.bold, color: C.text.primary, marginBottom: Sp.md, lineHeight: 44 },
+  heroDesc: { fontSize: Sp.f.base, color: C.text.secondary, lineHeight: 24, marginBottom: Sp.xl, maxWidth: 340 },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: Sp.md, marginBottom: Sp.xl },
+  demoBtn: { flexDirection: 'row', alignItems: 'center', gap: Sp.xs, paddingVertical: Sp.md, paddingHorizontal: Sp.lg, backgroundColor: C.glass.bg, borderRadius: Sp.r.md, borderWidth: 1, borderColor: C.glass.border },
+  demoText: { fontSize: Sp.f.base, color: C.primary.light, fontWeight: Sp.w.semi },
+  previewCard: { marginBottom: Sp.xl, overflow: 'hidden' },
+  chartBars: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around', height: 120, marginBottom: Sp.md },
+  bar: { borderRadius: Sp.r.sm },
+  anomalyBadge: { flexDirection: 'row', alignItems: 'center', gap: Sp.xs, backgroundColor: 'rgba(245,158,11,0.1)', borderRadius: Sp.r.md, padding: Sp.sm },
+  anomalyText: { fontSize: Sp.f.xs, color: C.accent.yellow, fontWeight: Sp.w.med },
+  sectionTitle: { fontSize: Sp.f.lg, fontWeight: Sp.w.bold, color: C.text.primary, marginBottom: Sp.md },
+  featureCard: { flexDirection: 'row', alignItems: 'center', gap: Sp.md, marginBottom: 0 },
+  featureIcon: { width: 48, height: 48, borderRadius: Sp.r.lg, alignItems: 'center', justifyContent: 'center' },
+  featureTitle: { fontSize: Sp.f.base, fontWeight: Sp.w.semi, color: C.text.primary, marginBottom: 2 },
+  featureDesc: { fontSize: Sp.f.sm, color: C.text.secondary },
+  checkItem: { flexDirection: 'row', alignItems: 'center', gap: Sp.sm, marginBottom: Sp.sm },
+  checkText: { fontSize: Sp.f.md, color: C.text.secondary },
 });
